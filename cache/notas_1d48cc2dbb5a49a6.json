@@ -1,0 +1,60 @@
+{
+  "modelo": "claude-opus-5-5 (estruturação feita durante o desenvolvimento, sem chamada de API)",
+  "origem": "manual",
+  "nota": "Ambiente de desenvolvimento sem rede. Esta resposta segue exatamente o ESQUEMA_NOTAS. Rode com --sem-cache e ANTHROPIC_API_KEY para gerar pela API.",
+  "resposta": {
+    "metadados": {
+      "fornecedor": "Oficina Modelo Móveis",
+      "tabela_numero": "27",
+      "vigencia_inicio": "2027-01-04",
+      "substitui": "26"
+    },
+    "grades": [
+      {"grade": "Grade 1", "descricao": "Linho misto e algodão"},
+      {"grade": "Grade 2", "descricao": "Bouclé e chenille"},
+      {"grade": "Grade 3", "descricao": "Veludo"},
+      {"grade": "Grade 4", "descricao": "Linho puro"},
+      {"grade": "Couro", "descricao": "Couro natural semianilina"}
+    ],
+    "condicoes": [
+      {"tipo": "imposto", "descricao": "Preços em R$, por unidade, sem IPI. IPI destacado na nota fiscal.", "percentual": 5},
+      {"tipo": "frete", "descricao": "Preços para entrega na cidade do Rio de Janeiro; frete para outras cidades cotado à parte.", "percentual": null},
+      {"tipo": "prazo", "descricao": "Produção em 45 dias úteis após confirmação do pedido e pagamento do sinal.", "percentual": null},
+      {"tipo": "pagamento", "descricao": "Sinal de 30% e restante na entrega.", "percentual": 30},
+      {"tipo": "desconto", "descricao": "Desconto para pagamento à vista.", "percentual": 3},
+      {"tipo": "tecido_do_cliente", "descricao": "Tecido do cliente (COM): preço da Grade 1 acrescido de 8%; cliente envia 10% a mais de tecido.", "percentual": 8},
+      {"tipo": "medidas", "descricao": "Medidas em cm (largura × profundidade × altura), com variação de até 2 cm.", "percentual": null},
+      {"tipo": "reajuste", "descricao": "Preços sujeitos a alteração sem aviso; vale a tabela vigente na data do pedido.", "percentual": null},
+      {"tipo": "outro", "descricao": "Almofadas decorativas não inclusas nos estofados.", "percentual": null}
+    ],
+    "ajustes": [
+      {
+        "codigo": "CAM-01",
+        "variacao_contem": "Couro",
+        "tipo": "correcao_preco",
+        "preco": 7940.00,
+        "valido_ate": null,
+        "preco_apos": null,
+        "texto_original": "Poltrona Cambará (CAM-01), couro: R$ 7.940,00. O valor impresso na página 2 está errado."
+      },
+      {
+        "codigo": "QUA-45",
+        "variacao_contem": "Travertino",
+        "tipo": "fim_de_linha",
+        "preco": null,
+        "valido_ate": "2027-03-31",
+        "preco_apos": null,
+        "texto_original": "Mesa lateral Quartzo em Travertino (QUA-45) sai de linha em 31/03/2027. Pedidos aceitos até essa data."
+      },
+      {
+        "codigo": "ALE-65",
+        "variacao_contem": "Freijó",
+        "tipo": "promocao",
+        "preco": null,
+        "valido_ate": "2027-01-31",
+        "preco_apos": 1650.00,
+        "texto_original": "* Promoção válida para pedidos até 31/01/2027. / Banqueta Alecrim 65 cm em Freijó (ALE-65): depois de 31/01/2027, volta a valer R$ 1.650,00."
+      }
+    ]
+  }
+}

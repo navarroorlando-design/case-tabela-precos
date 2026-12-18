@@ -1,0 +1,10 @@
+# core.autocrlf=true nesta máquina. O PDF de entrada não tem NUL nos primeiros 8000 bytes,
+# então o git o classifica como texto e trocaria LF por CRLF, corrompendo o arquivo.
+*.pdf   binary
+*.xlsx  binary
+
+# Código e dados em texto, sempre com LF no repositório.
+*.py    text eol=lf
+*.md    text eol=lf
+*.json  text eol=lf
+*.txt   text eol=lf

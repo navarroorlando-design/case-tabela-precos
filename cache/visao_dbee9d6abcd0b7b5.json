@@ -1,0 +1,39 @@
+{
+  "modelo": "claude-opus-5-5 (transcrição feita durante o desenvolvimento, sem chamada de API)",
+  "origem": "manual",
+  "nota": "Ambiente de desenvolvimento sem rede. Esta resposta segue exatamente o ESQUEMA_VISAO. Rode com --sem-cache e ANTHROPIC_API_KEY para gerar pela API.",
+  "resposta": {
+    "secao": "Lançamentos 2027",
+    "itens": [
+      {
+        "codigo": "JUC-01",
+        "produto": "Poltrona Juçara",
+        "descricao": null,
+        "modelo": null,
+        "medidas": "80 × 85 × 90",
+        "precos": [
+          {"variacao": "Grade 1", "valor_impresso": "5.290,00"},
+          {"variacao": "Grade 2", "valor_impresso": "5.640,00"},
+          {"variacao": "Grade 3", "valor_impresso": "6.180,00"},
+          {"variacao": "Grade 4", "valor_impresso": "—"},
+          {"variacao": "Couro", "valor_impresso": "7.350,00"}
+        ]
+      },
+      {
+        "codigo": "CAL-01",
+        "produto": "Mesa de centro Calcário",
+        "descricao": null,
+        "modelo": null,
+        "medidas": "100 × 60 × 35",
+        "precos": [
+          {"variacao": "Freijó", "valor_impresso": "3.780,00"},
+          {"variacao": "Travertino", "valor_impresso": "4.250,00"}
+        ]
+      }
+    ],
+    "observacoes": [
+      "Itens incluídos depois do fechamento da tabela. Preços em R$ por unidade, sem IPI."
+    ],
+    "legibilidade": "boa"
+  }
+}
