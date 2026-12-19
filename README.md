@@ -3,6 +3,15 @@
 Protótipo que lê a tabela de preços de um fornecedor em PDF e gera uma planilha com
 **produto, variação e preço**, além de uma **fila de revisão humana** só com as exceções.
 
+## As três entregas do case
+
+| | Entrega | Onde |
+|---|---|---|
+| 1 | Discovery: quem entrevistar e o que medir | [`docs/01-discovery.md`](docs/01-discovery.md) |
+| 2 | Desenho da solução: onde entra a IA e onde entra a pessoa | [`docs/02-desenho-da-solucao.md`](docs/02-desenho-da-solucao.md) |
+| 3 | Protótipo que lê o PDF e gera a planilha | este repositório · planilha em [`saida/precos_extraidos.xlsx`](saida/precos_extraidos.xlsx) |
+| + | Resumo das ferramentas usadas | [`docs/03-ferramentas.md`](docs/03-ferramentas.md) |
+
 ```bash
 pip install -r requirements.txt
 python extrair.py input/tabela.pdf -o saida/precos_extraidos.xlsx
