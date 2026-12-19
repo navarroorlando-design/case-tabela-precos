@@ -1,0 +1,371 @@
+/* Paleta tirada da própria planilha (extrator/planilha.py): o verde do cabeçalho e os
+   tons de REVISAR / CONFERIR / INFO. Tela e Excel falam a mesma língua. */
+:root {
+  --verde: #1f4e4a;
+  --verde-claro: #2f6f69;
+  --revisar: #f8d7da;
+  --conferir: #fff3cd;
+  --info: #e8f1f8;
+
+  --papel: #faf8f4;
+  --carta: #ffffff;
+  --tinta: #1a1d1c;
+  --tinta-fraca: #5d666b;
+  --linha: #e4e0d8;
+
+  --raio: 14px;
+  --sombra: 0 1px 2px rgb(26 29 28 / 6%), 0 8px 24px rgb(26 29 28 / 6%);
+  --transicao: 180ms cubic-bezier(.2, .7, .3, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+/* Regra de display do autor (ex.: .pensando { display: flex }) vence o display:none que
+   o navegador dá a [hidden]. Sem isto, esconder pelo atributo não surte efeito. */
+[hidden] { display: none !important; }
+
+html { color-scheme: light; }
+
+body {
+  margin: 0;
+  padding: clamp(1.5rem, 4vw, 3.5rem) 1.25rem 3rem;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-synthesis-weight: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+main, .topo, footer { max-width: 56rem; margin-inline: auto; }
+
+.oculto {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- topo */
+.topo { margin-bottom: 2.5rem; }
+
+.selo {
+  margin: 0 0 .75rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--verde);
+}
+
+.topo h1 {
+  margin: 0 0 .6rem;
+  font-size: clamp(1.7rem, 4.2vw, 2.6rem);
+  line-height: 1.12;
+  letter-spacing: -.021em;
+  font-weight: 650;
+  text-wrap: balance;
+}
+
+.topo h1 span { color: var(--verde-claro); }
+
+.tese {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--tinta-fraca);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- soltar */
+.solta {
+  display: grid;
+  justify-items: center;
+  gap: .4rem;
+  padding: clamp(2rem, 7vw, 3.75rem) 1.5rem;
+  background: var(--carta);
+  border: 1.5px dashed var(--linha);
+  border-radius: var(--raio);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transicao), background var(--transicao),
+              transform var(--transicao);
+}
+
+.solta:hover { border-color: var(--verde-claro); }
+
+.solta:has(:focus-visible) {
+  outline: 2px solid var(--verde);
+  outline-offset: 3px;
+}
+
+.solta.sobre {
+  border-color: var(--verde);
+  border-style: solid;
+  background: color-mix(in srgb, var(--verde) 5%, var(--carta));
+  transform: scale(1.006);
+}
+
+.solta .icone {
+  width: 2.25rem; height: 2.25rem;
+  margin-bottom: .35rem;
+  fill: none;
+  stroke: var(--verde-claro);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.solta strong { font-size: 1.07rem; font-weight: 600; }
+.solta span { color: var(--tinta-fraca); font-size: .9rem; }
+
+/* ---------------------------------------------------------------- processo */
+.cabeca-processo { margin-bottom: 1.5rem; }
+
+h2 {
+  margin: 0 0 .35rem;
+  font-size: 1.22rem;
+  font-weight: 620;
+  letter-spacing: -.012em;
+}
+
+.legenda, .nota {
+  margin: 0;
+  color: var(--tinta-fraca);
+  font-size: .875rem;
+  text-wrap: pretty;
+}
+
+.passos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .5rem;
+}
+
+.passo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  background: var(--carta);
+  border: 1px solid var(--linha);
+  border-left: 3px solid var(--verde-claro);
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  animation: entra 320ms cubic-bezier(.2, .7, .3, 1) both;
+}
+
+.passo.com-ia { border-left-color: #6f5bd0; background: linear-gradient(to right, #f6f4fd, var(--carta) 55%); }
+.passo.alerta { border-left-color: #c58a12; background: linear-gradient(to right, var(--conferir), var(--carta) 55%); }
+
+@keyframes entra {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.passo .etapa { font-weight: 620; font-size: .94rem; white-space: nowrap; }
+
+.passo .corpo { min-width: 0; }
+.passo .metodo { font-size: .875rem; }
+.passo .detalhe { color: var(--tinta-fraca); font-size: .82rem; }
+
+.passo .tempo {
+  font-variant-numeric: tabular-nums;
+  font-size: .78rem;
+  color: var(--tinta-fraca);
+  white-space: nowrap;
+}
+
+.marca {
+  display: inline-block;
+  margin-right: .4rem;
+  padding: .08rem .42rem;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  vertical-align: .08em;
+}
+
+.marca.codigo { background: var(--info); color: #1c4a73; }
+.marca.ia { background: #ece7fb; color: #4b3a9e; }
+
+/* pulsando enquanto roda */
+.pensando {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin: 1rem 0 0;
+  padding-left: 1rem;
+  color: var(--tinta-fraca);
+  font-size: .875rem;
+}
+
+.pontos { display: inline-flex; gap: .22rem; }
+
+.pontos i {
+  width: .4rem; height: .4rem;
+  background: var(--verde-claro);
+  border-radius: 50%;
+  animation: pulsa 1.1s ease-in-out infinite;
+}
+
+.pontos i:nth-child(2) { animation-delay: .15s; }
+.pontos i:nth-child(3) { animation-delay: .3s; }
+
+@keyframes pulsa {
+  0%, 80%, 100% { opacity: .25; transform: scale(.8); }
+  40% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------------------------------------------------------------- resultado */
+#area-fim { animation: entra 400ms cubic-bezier(.2, .7, .3, 1) both; }
+
+.numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: .75rem;
+  margin: 1.25rem 0;
+  padding: 0;
+}
+
+.numeros > div {
+  padding: .9rem 1rem;
+  background: var(--carta);
+  border: 1px solid var(--linha);
+  border-radius: 10px;
+}
+
+.numeros dt {
+  font-size: .78rem;
+  color: var(--tinta-fraca);
+  letter-spacing: .01em;
+}
+
+.numeros dd {
+  margin: .15rem 0 0;
+  font-size: 1.85rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+
+.numeros dd.bom { color: var(--verde); }
+.numeros dd.atencao { color: #a8620d; }
+
+.proporcao { margin: 0 0 1.25rem; }
+
+.barra {
+  display: flex;
+  height: .7rem;
+  overflow: hidden;
+  background: var(--linha);
+  border-radius: 999px;
+}
+
+.fatia {
+  width: 0;
+  transition: width 900ms cubic-bezier(.2, .7, .3, 1);
+}
+
+.fatia.direto { background: var(--verde); }
+.fatia.revisao { background: #e0a32e; }
+
+.proporcao figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  margin-top: .55rem;
+  font-size: .82rem;
+  color: var(--tinta-fraca);
+}
+
+.chave {
+  display: inline-block;
+  width: .6rem; height: .6rem;
+  margin-right: .3rem;
+  border-radius: 3px;
+}
+
+.chave.direto { background: var(--verde); }
+.chave.revisao { background: #e0a32e; }
+
+.fornecedor {
+  margin: 0 0 1.25rem;
+  font-size: .9rem;
+  color: var(--tinta-fraca);
+}
+
+.baixar {
+  display: inline-block;
+  padding: .72rem 1.3rem;
+  background: var(--verde);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--transicao), transform var(--transicao);
+}
+
+.baixar:hover { background: var(--verde-claro); }
+.baixar:active { transform: translateY(1px); }
+.baixar:focus-visible { outline: 2px solid var(--tinta); outline-offset: 3px; }
+
+#area-fim .nota { margin-top: .9rem; max-width: 52ch; }
+
+.outra {
+  margin-top: 1.5rem;
+  padding: .5rem .95rem;
+  background: none;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  color: var(--tinta-fraca);
+  font: inherit;
+  font-size: .86rem;
+  cursor: pointer;
+  transition: border-color var(--transicao), color var(--transicao);
+}
+
+.outra:hover { border-color: var(--verde-claro); color: var(--tinta); }
+
+/* ---------------------------------------------------------------- erro */
+#area-erro { animation: entra 320ms both; }
+
+.mensagem-erro {
+  margin: 0 0 .75rem;
+  padding: .9rem 1rem;
+  background: var(--revisar);
+  border-radius: 10px;
+  white-space: pre-wrap;
+  font-size: .9rem;
+}
+
+/* ---------------------------------------------------------------- rodapé */
+footer {
+  margin-top: 3.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha);
+}
+
+footer p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--tinta-fraca);
+  font-size: .8rem;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- movimento */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  .solta.sobre { transform: none; }
+}

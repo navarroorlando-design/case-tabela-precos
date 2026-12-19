@@ -17,21 +17,41 @@ import sys
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Callable
 
 from extrator import comparacao as cp
 from extrator import pdf_nativo as pn
 from extrator import planilha, regras
 from extrator.ia import ClienteIA, IAIndisponivel
+from extrator.modelo import CONFERIR, REVISAR
 
 
 def processar(caminho_pdf: str, saida: str, usar_cache: bool = True,
-              anterior: str | None = None) -> list:
+              anterior: str | None = None,
+              ao_vivo: Callable[[dict], None] | None = None) -> list:
+    """Extrai a tabela e grava a planilha.
+
+    `ao_vivo` recebe cada passo assim que ele termina, para quem quiser acompanhar o
+    processamento em vez de só ler o Log no fim (é o que a interface web usa). Os eventos
+    são os mesmos dados que já vão para a aba Log; nada é calculado a mais por causa dela.
+    """
+    def emitir(evento: dict) -> None:
+        if ao_vivo is not None:
+            ao_vivo(evento)
+
     ia = ClienteIA(usar_cache=usar_cache)
     log: list[list] = []
+
+    def registrar(linha: list) -> None:
+        log.append(linha)
+        emitir({"tipo": "etapa", "etapa": linha[0], "metodo": linha[1], "detalhe": linha[2],
+                "ia": linha[3], "segundos": linha[4]})
+
     linhas, notas_texto = [], []
     ctx = pn.Contexto()
 
     pdf = pn.abrir(caminho_pdf)
+    emitir({"tipo": "documento", "paginas": len(pdf.pages)})
     repetidas = pn.linhas_repetidas(pdf)
 
     # 1) triagem + extração por página
@@ -45,14 +65,14 @@ def processar(caminho_pdf: str, saida: str, usar_cache: bool = True,
             if notas:
                 notas_texto.append(f"--- Página {n} ---\n" + "\n".join(notas))
             tipo = " + ".join(x for x, r in (("grade", g), ("cards", c)) if r.linhas) or "só texto"
-            log.append([f"Página {n}", f"Texto nativo ({tipo})",
+            registrar([f"Página {n}", f"Texto nativo ({tipo})",
                         f"{len(novas)} preços; {len(notas)} linhas de nota livre", "não",
                         round(time.time() - t0, 2)])
         else:
             resp = ia.ler_pagina_escaneada(caminho_pdf, n, regras.validar_visao)
             novas = regras.linhas_de_visao(resp, n)
             ch = ia.chamadas[-1]
-            log.append([f"Página {n}", "Sem texto (escaneada) → visão por IA",
+            registrar([f"Página {n}", "Sem texto (escaneada) → visão por IA",
                         f"{len(novas)} preços; modelo {ch.modelo} ({ch.fonte}); legibilidade "
                         f"{resp.get('legibilidade')}", "sim", round(time.time() - t0, 2)])
         linhas.extend(novas)
@@ -63,7 +83,7 @@ def processar(caminho_pdf: str, saida: str, usar_cache: bool = True,
     notas = ia.interpretar_notas("\n".join(notas_texto), regras.catalogo(linhas),
                                  regras.validar_notas(codigos))
     ch = ia.chamadas[-1]
-    log.append(["Notas livres", "IA (texto) → JSON estruturado",
+    registrar(["Notas livres", "IA (texto) → JSON estruturado",
                 f"{len(notas.get('ajustes', []))} ajustes, {len(notas.get('condicoes', []))} condições; "
                 f"modelo {ch.modelo} ({ch.fonte})", "sim", round(time.time() - t0, 2)])
 
@@ -72,7 +92,7 @@ def processar(caminho_pdf: str, saida: str, usar_cache: bool = True,
     regras.normalizar(linhas, grades)
     sem_alvo = regras.aplicar_ajustes(linhas, notas.get("ajustes", []))
     for s in sem_alvo:
-        log.append(["Ajuste sem item", "Não aplicado", s, "-", 0])
+        registrar(["Ajuste sem item", "Não aplicado", s, "-", 0])
     regras.validar(linhas)
 
     # 4) comparação com a tabela anterior (sem IA; só quando há com o que comparar)
@@ -82,21 +102,30 @@ def processar(caminho_pdf: str, saida: str, usar_cache: bool = True,
         tabela_anterior = cp.ler_planilha(anterior)
         comp = cp.comparar(linhas, tabela_anterior, notas.get("condicoes", []),
                            notas.get("metadados", {}))
-        log.append(["Tabela anterior", f"Diff contra {Path(anterior).name}", comp.resumo(), "não",
-                    round(time.time() - t0, 2)])
+        registrar(["Tabela anterior", f"Diff contra {Path(anterior).name}", comp.resumo(), "não",
+                   round(time.time() - t0, 2)])
         for aviso in comp.avisos:
-            log.append(["Tabela anterior", "Atenção", aviso, "-", 0])
+            registrar(["Tabela anterior", "Atenção", aviso, "-", 0])
 
     niveis = Counter(l.nivel for l in linhas)
-    log.append(["Resumo", "Validação", f"{len(linhas)} linhas: " +
-                ", ".join(f"{k} {v}" for k, v in sorted(niveis.items())), "-", ""])
-    log.append(["Custo de IA", "Chamadas",
+    registrar(["Resumo", "Validação", f"{len(linhas)} linhas: " +
+               ", ".join(f"{k} {v}" for k, v in sorted(niveis.items())), "-", ""])
+    registrar(["Custo de IA", "Chamadas",
                 f"{len(ia.chamadas)} chamadas ({sum(c.fonte == 'api' for c in ia.chamadas)} pagas, "
                 f"{sum(c.fonte == 'cache' for c in ia.chamadas)} do cache); "
                 f"IA usada em {sum(1 for r in log if r[3] == 'sim')} de {len(pdf.pages) + 1} etapas", "-", ""])
 
     Path(saida).parent.mkdir(parents=True, exist_ok=True)
     planilha.gerar(saida, linhas, notas.get("metadados", {}), notas, log, comparacao=comp)
+
+    emitir({"tipo": "fim",
+            "linhas": len(linhas),
+            "niveis": dict(niveis),
+            "revisao": sum(1 for l in linhas for a in l.alertas if a.nivel in (REVISAR, CONFERIR)),
+            "fornecedor": notas.get("metadados", {}).get("fornecedor", ""),
+            "tabela": notas.get("metadados", {}).get("tabela_numero", ""),
+            "chamadas_pagas": sum(c.fonte == "api" for c in ia.chamadas),
+            "chamadas_cache": sum(c.fonte == "cache" for c in ia.chamadas)})
     return linhas
 
 

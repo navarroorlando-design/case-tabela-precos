@@ -4,3 +4,6 @@ __pycache__/
 saida/*.xlsx
 !saida/precos_extraidos.xlsx
 .pytest_cache/
+
+# interface
+.claude/

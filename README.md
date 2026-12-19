@@ -11,8 +11,14 @@ python extrair.py input/tabela.pdf -o saida/precos_extraidos.xlsx
 python extrair.py input/tabela.pdf -o saida/precos_tabela27.xlsx \
        --anterior saida/precos_tabela26.xlsx
 
-pytest tests/                          # 14 testes
+pytest tests/                          # 19 testes
 python tests/test_extracao.py          # 104/104 preços contra gabarito digitado à mão
+```
+
+Ou pela interface, que é como se mostra para quem não usa terminal:
+
+```bash
+python -m app.servidor                 # abre em http://127.0.0.1:8000
 ```
 
 ## Princípio
@@ -42,6 +48,34 @@ python tests/test_extracao.py          # 104/104 preços contra gabarito digitad
 | Travertino sai de linha em 31/03 | Observação + INFO |
 | Página 5 escaneada | Visão por IA + **CONFERIR** (único canal) |
 | Condições (IPI 5%, COM +8%, 3% à vista) | Aba **Condições**, estruturada |
+
+## Interface local
+
+`python -m app.servidor` sobe uma página onde se arrasta o PDF e se acompanha a extração
+passo a passo, até baixar a planilha. Serve para demonstrar o processo a quem decide, não
+só para rodar.
+
+Não há um segundo pipeline por trás dela: o servidor chama o **mesmo `processar()`** da
+linha de comando e repassa os eventos que ele já emitia para a aba Log. Cada linha na tela
+mostra o método real (código ou IA) e o tempo real daquela etapa.
+
+O que a tela deixa evidente, e que uma planilha sozinha não conta:
+
+- **a triagem** — 4 páginas lidas por código, 1 por visão de IA, com a marca em cada linha;
+- **o custo** — 2 chamadas de IA, 0 pagas (vieram do cache);
+- **a proporção que importa** — 95 linhas passam por código e regras, **9 sobem para uma
+  pessoa**, numa barra em vez de um número solto.
+
+Duas honestidades embutidas na interface:
+
+- A **exibição** de cada passo é espaçada em 340 ms para dar tempo de ler; o tempo impresso
+  em cada linha é o que a etapa levou de verdade. Com `prefers-reduced-motion`, não há pausa.
+- Se o PDF tiver página escaneada fora do cache e não houver `ANTHROPIC_API_KEY`, a tela diz
+  exatamente isso, em vez de falhar em silêncio. E avisa que um PDF de outro fornecedor
+  provavelmente tem layout diferente do que este protótipo foi calibrado para ler.
+
+O PDF enviado vai para uma pasta temporária e não sai da máquina — exceto a página
+escaneada, quando precisa ir à API.
 
 ## Diff contra a tabela anterior
 
@@ -115,7 +149,10 @@ extrator/ia.py          visão + notas, saída estruturada, escalonamento, cache
 extrator/regras.py      normalização, errata/promoções, validação
 extrator/comparacao.py  diff contra a tabela anterior (sem IA)
 extrator/planilha.py    abas Preços, Revisão, Mudanças, Condições, Log
+app/servidor.py         interface local (FastAPI): upload, progresso por SSE, download
+app/web/                a página (HTML, CSS e JS sem framework nem build)
 tests/test_extracao.py  gabarito independente (104 preços)
 tests/test_comparacao.py diff, com a tabela anterior fabricada a partir da extração real
 tests/test_cache.py     regressão da chave de cache
+tests/test_servidor.py  interface: upload, eventos e download
 ```

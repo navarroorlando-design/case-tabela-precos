@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela de preços → planilha</title>
+<link rel="stylesheet" href="/estatico/estilo.css">
+</head>
+<body>
+
+<header class="topo">
+  <p class="selo">Novo Ambiente · protótipo</p>
+  <h1>Tabela de preços em PDF <span aria-hidden="true">→</span> planilha</h1>
+  <p class="tese">
+    Código onde dá, IA onde precisa, pessoa onde importa.
+    Solte o PDF do fornecedor e acompanhe o que cada etapa fez.
+  </p>
+</header>
+
+<main>
+  <!-- ---------------------------------------------------------- soltar -->
+  <section id="area-solta" aria-labelledby="t-solta">
+    <h2 id="t-solta" class="oculto">Enviar o PDF</h2>
+    <label class="solta" id="solta">
+      <input type="file" id="arquivo" accept="application/pdf,.pdf" class="oculto">
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+        <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+      </svg>
+      <strong>Arraste a tabela de preços aqui</strong>
+      <span>ou clique para escolher · PDF até 25 MB</span>
+    </label>
+    <p class="nota" id="nota-arquivo"></p>
+  </section>
+
+  <!-- ---------------------------------------------------------- processamento -->
+  <section id="area-processo" hidden aria-labelledby="t-processo">
+    <div class="cabeca-processo">
+      <h2 id="t-processo">Extraindo <span id="nome-arquivo"></span></h2>
+      <p class="legenda">
+        Cada linha abaixo é um passo real do pipeline, com o método e o tempo que ele levou.
+      </p>
+    </div>
+
+    <ol class="passos" id="passos" aria-live="polite"></ol>
+
+    <p class="pensando" id="pensando" hidden>
+      <span class="pontos" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span id="pensando-texto">Lendo o documento…</span>
+    </p>
+  </section>
+
+  <!-- ---------------------------------------------------------- resultado -->
+  <section id="area-fim" hidden aria-labelledby="t-fim">
+    <h2 id="t-fim">Planilha pronta para conferência</h2>
+
+    <dl class="numeros">
+      <div><dt>Linhas de preço</dt><dd id="n-linhas">—</dd></div>
+      <div><dt>Passam direto</dt><dd id="n-direto" class="bom">—</dd></div>
+      <div><dt>Vão para uma pessoa</dt><dd id="n-revisao" class="atencao">—</dd></div>
+      <div><dt>Chamadas de IA pagas</dt><dd id="n-ia">—</dd></div>
+    </dl>
+
+    <figure class="proporcao">
+      <div class="barra" id="barra" role="img" aria-labelledby="legenda-barra">
+        <span class="fatia direto" id="fatia-direto"></span>
+        <span class="fatia revisao" id="fatia-revisao"></span>
+      </div>
+      <figcaption id="legenda-barra">
+        <span><i class="chave direto" aria-hidden="true"></i> Conferidas por código e regras</span>
+        <span><i class="chave revisao" aria-hidden="true"></i> Exceções na aba <strong>Revisão</strong></span>
+      </figcaption>
+    </figure>
+
+    <p class="fornecedor" id="fornecedor"></p>
+    <a class="baixar" id="baixar" href="#" download>Baixar a planilha (.xlsx)</a>
+    <p class="nota">
+      Quatro abas: <strong>Preços</strong> (uma linha por variação),
+      <strong>Revisão</strong> (só as exceções, com campo de decisão),
+      <strong>Condições</strong> (IPI, frete, prazos, grades) e
+      <strong>Log</strong> (método e custo de cada etapa).
+    </p>
+    <button type="button" class="outra" id="outra">Processar outro PDF</button>
+  </section>
+
+  <!-- ---------------------------------------------------------- erro -->
+  <section id="area-erro" hidden aria-labelledby="t-erro">
+    <h2 id="t-erro">Não deu para concluir</h2>
+    <p class="mensagem-erro" id="mensagem-erro"></p>
+    <p class="nota" id="dica-erro"></p>
+    <button type="button" class="outra" id="outra-erro">Tentar outro PDF</button>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Roda localmente, no seu computador. O PDF enviado vai para uma pasta temporária
+    e não sai da máquina — exceto a página escaneada, que é enviada à API do Claude
+    quando não estiver no cache.
+  </p>
+</footer>
+
+<script src="/estatico/app.js"></script>
+</body>
+</html>
