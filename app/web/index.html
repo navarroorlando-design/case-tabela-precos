@@ -3,22 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tabela de preços → planilha</title>
+<title>Novo Ambiente · Tabela de preços → planilha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&family=Inter+Tight:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/estatico/estilo.css">
 </head>
 <body>
 
 <header class="topo">
-  <p class="selo">Novo Ambiente · protótipo</p>
-  <h1>Tabela de preços em PDF <span aria-hidden="true">→</span> planilha</h1>
-  <p class="tese">
-    Código onde dá, IA onde precisa, pessoa onde importa.
-    Solte o PDF do fornecedor e acompanhe o que cada etapa fez.
-  </p>
+  <div class="topo-inner">
+    <div class="marca">
+      <div class="logo" aria-label="Novo Ambiente">NOVO<br>AMBI<br>ENTE</div>
+      <div>
+        <p class="selo">Protótipo · case prático</p>
+        <h1>Do PDF do fornecedor ao Excel de conferência</h1>
+      </div>
+    </div>
+    <p class="tese">
+      Código onde dá, IA onde precisa, pessoa onde importa.
+      Solte o PDF do fornecedor e acompanhe o que cada etapa fez.
+    </p>
+  </div>
 </header>
 
 <main>
-  <!-- ---------------------------------------------------------- soltar -->
   <section id="area-solta" aria-labelledby="t-solta">
     <h2 id="t-solta" class="oculto">Enviar o PDF</h2>
     <label class="solta" id="solta">
@@ -33,7 +41,52 @@
     <p class="nota" id="nota-arquivo"></p>
   </section>
 
-  <!-- ---------------------------------------------------------- processamento -->
+  <section id="area-fim" hidden aria-labelledby="t-fim">
+    <h2 id="t-fim">Planilha pronta para conferência</h2>
+
+    <div class="resumo">
+      <div class="kpi-principal">
+        <p class="kpi-rotulo">Vão para uma pessoa</p>
+        <p class="kpi-valor" id="n-revisao">—</p>
+        <p class="kpi-nota">Exceções que pedem conferência na aba <strong>Revisão</strong>.</p>
+      </div>
+
+      <div class="resumo-lado">
+        <dl class="numeros">
+          <div><dt>Linhas de preço</dt><dd id="n-linhas">—</dd></div>
+          <div><dt>Passam direto</dt><dd id="n-direto">—</dd></div>
+          <div><dt>Chamadas de IA pagas</dt><dd id="n-ia">—</dd></div>
+        </dl>
+
+        <figure class="proporcao">
+          <div class="barra" id="barra" role="img" aria-labelledby="legenda-barra">
+            <span class="fatia direto" id="fatia-direto"></span>
+            <span class="fatia revisao" id="fatia-revisao"></span>
+          </div>
+          <figcaption id="legenda-barra">
+            <span><i class="chave direto" aria-hidden="true"></i> Conferidas por código e regras</span>
+            <span><i class="chave revisao" aria-hidden="true"></i> Exceções na aba <strong>Revisão</strong></span>
+          </figcaption>
+        </figure>
+
+        <div class="acoes">
+          <a class="baixar" id="baixar" href="#" download>Baixar a planilha (.xlsx)</a>
+          <p class="fornecedor" id="fornecedor"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="fecho">
+      <p class="nota">
+        Abas: <strong>Resumo</strong>, <strong>Itens</strong> (uma linha por variação),
+        <strong>Revisão</strong> (só as exceções),
+        <strong>Condições</strong> (IPI, frete, prazos, grades) e
+        <strong>Log</strong> (método e custo de cada etapa).
+      </p>
+      <button type="button" class="outra" id="outra">Processar outro PDF</button>
+    </div>
+  </section>
+
   <section id="area-processo" hidden aria-labelledby="t-processo">
     <div class="cabeca-processo">
       <h2 id="t-processo">Extraindo <span id="nome-arquivo"></span></h2>
@@ -50,40 +103,6 @@
     </p>
   </section>
 
-  <!-- ---------------------------------------------------------- resultado -->
-  <section id="area-fim" hidden aria-labelledby="t-fim">
-    <h2 id="t-fim">Planilha pronta para conferência</h2>
-
-    <dl class="numeros">
-      <div><dt>Linhas de preço</dt><dd id="n-linhas">—</dd></div>
-      <div><dt>Passam direto</dt><dd id="n-direto" class="bom">—</dd></div>
-      <div><dt>Vão para uma pessoa</dt><dd id="n-revisao" class="atencao">—</dd></div>
-      <div><dt>Chamadas de IA pagas</dt><dd id="n-ia">—</dd></div>
-    </dl>
-
-    <figure class="proporcao">
-      <div class="barra" id="barra" role="img" aria-labelledby="legenda-barra">
-        <span class="fatia direto" id="fatia-direto"></span>
-        <span class="fatia revisao" id="fatia-revisao"></span>
-      </div>
-      <figcaption id="legenda-barra">
-        <span><i class="chave direto" aria-hidden="true"></i> Conferidas por código e regras</span>
-        <span><i class="chave revisao" aria-hidden="true"></i> Exceções na aba <strong>Revisão</strong></span>
-      </figcaption>
-    </figure>
-
-    <p class="fornecedor" id="fornecedor"></p>
-    <a class="baixar" id="baixar" href="#" download>Baixar a planilha (.xlsx)</a>
-    <p class="nota">
-      Quatro abas: <strong>Preços</strong> (uma linha por variação),
-      <strong>Revisão</strong> (só as exceções, com campo de decisão),
-      <strong>Condições</strong> (IPI, frete, prazos, grades) e
-      <strong>Log</strong> (método e custo de cada etapa).
-    </p>
-    <button type="button" class="outra" id="outra">Processar outro PDF</button>
-  </section>
-
-  <!-- ---------------------------------------------------------- erro -->
   <section id="area-erro" hidden aria-labelledby="t-erro">
     <h2 id="t-erro">Não deu para concluir</h2>
     <p class="mensagem-erro" id="mensagem-erro"></p>

@@ -33,8 +33,10 @@ IGUAL = "igual"
 DESVIO_CONFERIR = 5.0
 DESVIO_REVISAR = 20.0
 
-ABA_PRECOS = "Preços"
+ABA_PRECOS = "Itens"
+ABA_PRECOS_LEGADO = "Preços"
 ABA_CONDICOES = "Condições"
+ABA_RESUMO = "Resumo"
 
 
 @dataclass
@@ -103,16 +105,20 @@ class Comparacao:
 
 
 # ---------------------------------------------------------------- leitura da planilha anterior
-def _coluna(ws, nomes: list[str]) -> dict[str, int]:
-    """Mapeia nome do cabeçalho -> índice da coluna (1-based)."""
-    cabecalho = {}
-    for i, cell in enumerate(ws[1], 1):
-        if cell.value:
-            cabecalho[str(cell.value).strip()] = i
-    faltando = [n for n in nomes if n not in cabecalho]
-    if faltando:
-        raise ValueError(f"aba '{ws.title}' sem as colunas {faltando}")
-    return cabecalho
+def _coluna(ws, nomes: list[str]) -> tuple[dict[str, int], int]:
+    """Mapeia nome do cabeçalho -> índice da coluna (1-based).
+
+    O cabeçalho pode estar na linha 1 (planilhas antigas) ou depois da marca
+    institucional (linha 6 no layout Novo Ambiente).
+    """
+    for idx, row in enumerate(ws.iter_rows(min_row=1, max_row=12), 1):
+        cabecalho = {}
+        for i, cell in enumerate(row, 1):
+            if cell.value:
+                cabecalho[str(cell.value).strip()] = i
+        if all(n in cabecalho for n in nomes):
+            return cabecalho, idx
+    raise ValueError(f"aba '{ws.title}' sem as colunas {nomes}")
 
 
 def ler_planilha(caminho: str) -> TabelaAnterior:
@@ -127,42 +133,64 @@ def ler_planilha(caminho: str) -> TabelaAnterior:
 
 
 def _ler(wb, caminho: str) -> TabelaAnterior:
-    if ABA_PRECOS not in wb.sheetnames:
+    nome_aba = ABA_PRECOS if ABA_PRECOS in wb.sheetnames else (
+        ABA_PRECOS_LEGADO if ABA_PRECOS_LEGADO in wb.sheetnames else None)
+    if nome_aba is None:
         raise ValueError(f"'{caminho}' não tem a aba '{ABA_PRECOS}' "
                          "(esperada uma planilha gerada por este programa)")
 
-    ws = wb[ABA_PRECOS]
-    cab = _coluna(ws, ["Código", "Produto", "Variação", "Preço (R$)", "Status"])
+    ws = wb[nome_aba]
+    cab, linha_cab = _coluna(ws, ["Código", "Produto", "Variação", "Preço (R$)"])
     tabela = TabelaAnterior(caminho=caminho)
-    for linha in ws.iter_rows(min_row=2):
+    for linha in ws.iter_rows(min_row=linha_cab + 1):
         def v(nome: str):
+            if nome not in cab:
+                return None
             cell = linha[cab[nome] - 1]
             return cell.value if cell is not None else None
 
-        codigo = (v("Código") or "").strip()
+        codigo = str(v("Código") or "").strip()
         if not codigo:
             continue
         preco = v("Preço (R$)")
+        status = str(v("Status") or "").strip()
+        if not status:
+            if preco == "sob consulta":
+                status = "sob consulta"
+            elif preco in ("—", "-", "indisponível", None) and not isinstance(preco, (int, float)):
+                status = "indisponível" if preco in ("—", "-", "indisponível") else ""
+            else:
+                status = "ativo"
         item = ItemAnterior(
             codigo=codigo,
-            produto=(v("Produto") or "").strip(),
-            variacao=(v("Variação") or "").strip(),
+            produto=str(v("Produto") or "").strip(),
+            variacao=str(v("Variação") or "").strip(),
             preco=float(preco) if isinstance(preco, (int, float)) else None,
-            status=(v("Status") or "").strip(),
+            status=status,
             pagina=v("Página") if "Página" in cab else None,
         )
         tabela.itens[(item.codigo, item.variacao)] = item
 
-    if ABA_CONDICOES in wb.sheetnames:
-        wc = wb[ABA_CONDICOES]
-        for linha in wc.iter_rows(min_row=1, max_col=2):
-            rotulo = str(linha[0].value or "").strip()
-            valor = linha[1].value if len(linha) > 1 else None
-            if rotulo == "Tabela nº" and valor is not None:
-                tabela.metadados["tabela_numero"] = str(valor).strip()
-            elif rotulo == "Fornecedor" and valor is not None:
-                tabela.metadados["fornecedor"] = str(valor).strip()
+    _ler_meta(wb, tabela)
     return tabela
+
+
+def _ler_meta(wb, tabela: TabelaAnterior) -> None:
+    folhas = []
+    if ABA_RESUMO in wb.sheetnames:
+        folhas.append(wb[ABA_RESUMO])
+    if ABA_CONDICOES in wb.sheetnames:
+        folhas.append(wb[ABA_CONDICOES])
+    for ws in folhas:
+        for linha in ws.iter_rows(min_row=1, max_col=3):
+            rotulos = [str(c.value or "").strip() for c in linha]
+            valores = [c.value for c in linha]
+            for i, rotulo in enumerate(rotulos):
+                valor = valores[i + 1] if i + 1 < len(valores) else None
+                if rotulo == "Tabela nº" and valor is not None:
+                    tabela.metadados["tabela_numero"] = str(valor).strip()
+                elif rotulo == "Fornecedor" and valor is not None:
+                    tabela.metadados["fornecedor"] = str(valor).strip()
 
 
 # ---------------------------------------------------------------- reajuste de referência

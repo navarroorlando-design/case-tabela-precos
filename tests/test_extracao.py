@@ -90,6 +90,13 @@ def test_armadilhas():
     ale = by[("ALE-65", "Freijó")]
     assert ale.preco == 1650 and ale.preco_promo == 1390 and ale.promo_ate == "31/01/2027"
     assert ale.nivel == "INFO"  # confirmada por dois canais: risco no PDF + texto da nota
+    assert "Preço-base 1.650,00" in ale.observacao
+    assert "vigência até 31/01/2027" in ale.observacao
+    assert "volta a valer o preço-base 1.650,00" in ale.observacao
+    cam_g4 = by[("CAM-01", "Grade 4")]
+    juc_g4 = by[("JUC-01", "Grade 4")]
+    assert cam_g4.status == "indisponível" and juc_g4.status == "indisponível"
+    assert "indisponível" in cam_g4.observacao and "indisponível" in juc_g4.observacao
     assert "31/03/2027" in by[("QUA-45", "Travertino")].observacao
     revisar = [l for l in by.values() if l.nivel == "REVISAR"]
     assert [(l.codigo, l.rotulo) for l in revisar] == [("JAT-02", "Grade 2")], "sem falsos positivos"

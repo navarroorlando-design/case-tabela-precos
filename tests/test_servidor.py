@@ -90,8 +90,8 @@ def test_download_entrega_a_planilha(tmp_path):
     destino = tmp_path / "baixada.xlsx"
     destino.write_bytes(r.content)
     wb = load_workbook(destino)
-    assert wb.sheetnames == ["Preços", "Revisão", "Condições", "Log"]
-    assert wb["Preços"].max_row == 105          # cabeçalho + 104 linhas
+    assert wb.sheetnames == ["Resumo", "Itens", "Revisão", "Condições", "Log"]
+    assert wb["Itens"].max_row == 110          # marca + cabeçalho + 104 linhas
 
 
 def test_recusa_arquivo_que_nao_e_pdf():

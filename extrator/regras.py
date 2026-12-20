@@ -83,6 +83,8 @@ def normalizar(linhas: list[Linha], grades: dict[str, str]) -> None:
             desc = next(d for g, d in grades.items() if g.lower() == l.revestimento.lower())
             if desc.lower() != l.revestimento.lower():
                 l.revestimento = f"{l.revestimento} ({desc})"
+        if l.status == "indisponível":
+            l.observacao = _juntar(l.observacao, "Variação indisponível: o PDF marca esta combinação com traço.")
 
 
 # ---------------------------------------------------------------- ajustes da errata / rodapés
@@ -122,6 +124,13 @@ def _aplicar_promocao(l: Linha, a: dict) -> None:
     l.promo_ate = _data_br(a.get("valido_ate"))
     l.preco = base_nota or base_risco
     l.preco_impresso = None
+    if l.preco is not None and l.preco_promo is not None and l.promo_ate:
+        l.observacao = (
+            f"Preço-base {_br(l.preco)}. "
+            f"Promoção {_br(l.preco_promo)} com vigência até {l.promo_ate}, "
+            f"válida para pedidos até essa data. "
+            f"Depois de {l.promo_ate} volta a valer o preço-base {_br(l.preco)}."
+        )
     if base_nota and base_risco and abs(base_nota - base_risco) < 0.01:
         # confirmação cruzada: o alerta de "riscado detectado" deixa de exigir conferência
         l.alertas = [x for x in l.alertas if "riscado" not in x.motivo]

@@ -7,3 +7,4 @@ saida/*.xlsx
 
 # interface
 .claude/
+.superdesign/tmp/

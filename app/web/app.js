@@ -25,8 +25,8 @@ function mostrar(nome) {
   for (const [chave, secao] of Object.entries(areas)) secao.hidden = chave !== nome;
 }
 
-/* No fim, a lista de passos continua na tela: o resultado aparece abaixo dela, porque
-   a triagem é a parte que explica o número. Só a área de soltar sai de cena. */
+/* No fim, o resultado sobe para o topo: o número que importa fica acima da dobra.
+   A lista de passos continua abaixo, porque a triagem explica o número. */
 function revelar(nome) {
   areas.solta.hidden = true;
   areas.processo.hidden = false;
@@ -105,16 +105,27 @@ function acompanhar(trabalho) {
   const fonte = new EventSource(`/api/eventos/${trabalho}`);
   const fila = [];
   let drenando = false;
+  let encerrado = false;
 
   fonte.onmessage = (e) => {
     fila.push(JSON.parse(e.data));
     if (!drenando) drenar();
   };
 
+  /* O EventSource dispara error quando o servidor fecha o fluxo. Com a pausa
+     de leitura, isso pode acontecer antes de a fila mostrar o evento de fim. */
   fonte.onerror = () => {
     fonte.close();
-    if (!areas.fim.hidden || !areas.erro.hidden) return;
-    falhar("A conexão com o servidor caiu no meio da extração.");
+    if (encerrado || !areas.fim.hidden || !areas.erro.hidden) return;
+    const aindaMostrando = () => {
+      if (encerrado || !areas.fim.hidden || !areas.erro.hidden) return;
+      if (fila.length || drenando) {
+        setTimeout(aindaMostrando, 50);
+        return;
+      }
+      falhar("A conexão com o servidor caiu no meio da extração.");
+    };
+    aindaMostrando();
   };
 
   async function drenar() {
@@ -123,6 +134,7 @@ function acompanhar(trabalho) {
       const evento = fila.shift();
       aplicar(evento);
       if (evento.tipo === "encerrado") {
+        encerrado = true;
         fonte.close();
         drenando = false;
         return;
@@ -165,31 +177,35 @@ function montarPasso(e) {
   etapa.className = "etapa";
   etapa.textContent = e.etapa;
 
-  const corpo = document.createElement("div");
-  corpo.className = "corpo";
-
-  const metodo = document.createElement("div");
+  const metodo = document.createElement("span");
   metodo.className = "metodo";
+  metodo.append(document.createTextNode(e.metodo || ""));
+  if (e.detalhe) {
+    const detalhe = document.createElement("span");
+    detalhe.className = "detalhe";
+    detalhe.textContent = ` — ${e.detalhe}`;
+    metodo.append(detalhe);
+  }
+
+  const tempo = document.createElement("span");
+  tempo.className = "tempo";
+  tempo.textContent = formatarTempo(e.segundos);
+
+  li.append(etapa);
   if (e.ia === "sim" || e.ia === "não") {
     const marca = document.createElement("span");
     marca.className = e.ia === "sim" ? "marca ia" : "marca codigo";
     marca.textContent = e.ia === "sim" ? "IA" : "código";
-    metodo.append(marca);
+    li.append(marca);
   }
-  metodo.append(document.createTextNode(e.metodo));
-
-  const detalhe = document.createElement("div");
-  detalhe.className = "detalhe";
-  detalhe.textContent = e.detalhe;
-
-  corpo.append(metodo, detalhe);
-
-  const tempo = document.createElement("span");
-  tempo.className = "tempo";
-  tempo.textContent = typeof e.segundos === "number" ? `${e.segundos.toFixed(2)} s` : "";
-
-  li.append(etapa, corpo, tempo);
+  li.append(metodo, tempo);
   return li;
+}
+
+function formatarTempo(segundos) {
+  if (typeof segundos !== "number") return "";
+  if (segundos < 0.01) return "< 0,01 s";
+  return `${segundos.toFixed(2).replace(".", ",")} s`;
 }
 
 function aguardando(texto) {

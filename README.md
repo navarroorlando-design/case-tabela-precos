@@ -7,7 +7,7 @@ Protótipo que lê a tabela de preços de um fornecedor em PDF e gera uma planil
 
 | | Entrega | Onde |
 |---|---|---|
-| 1 | Discovery: quem entrevistar e o que medir | [`docs/01-discovery.md`](docs/01-discovery.md) |
+| 1 | Discovery: quem entrevistar e o que medir | [`docs/01-discovery.md`](docs/01-discovery.md) · fonte em [`docs/discovery-novo-ambiente.pdf`](docs/discovery-novo-ambiente.pdf) |
 | 2 | Desenho da solução: onde entra a IA e onde entra a pessoa | [`docs/02-desenho-da-solucao.md`](docs/02-desenho-da-solucao.md) |
 | 3 | Protótipo que lê o PDF e gera a planilha | este repositório · planilha em [`saida/precos_extraidos.xlsx`](saida/precos_extraidos.xlsx) |
 | + | Resumo das ferramentas usadas | [`docs/03-ferramentas.md`](docs/03-ferramentas.md) |

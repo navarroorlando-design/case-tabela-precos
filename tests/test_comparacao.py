@@ -62,12 +62,14 @@ def _fabricar_anterior(linhas: list, atual: Path, destino: Path) -> None:
              (MUDOU_STATUS, "status"), (RENOMEADA, "renomeada"))}
 
     wb = load_workbook(atual)
-    ws = wb["Preços"]
-    cab = {str(c.value).strip(): c.column for c in ws[1] if c.value}
+    ws = wb["Itens"] if "Itens" in wb.sheetnames else wb["Preços"]
+    linha_cab = next(r for r in range(1, 13)
+                     if any(str(c.value or "").strip() == "Código" for c in ws[r]))
+    cab = {str(c.value).strip(): c.column for c in ws[linha_cab] if c.value}
     col_cod, col_var = cab["Código"], cab["Variação"]
     col_preco, col_status = cab["Preço (R$)"], cab["Status"]
 
-    for linha in ws.iter_rows(min_row=2):
+    for linha in ws.iter_rows(min_row=linha_cab + 1):
         chave = (str(linha[col_cod - 1].value or "").strip(),
                  str(linha[col_var - 1].value or "").strip())
         cel_preco, cel_status = linha[col_preco - 1], linha[col_status - 1]
@@ -94,9 +96,16 @@ def _fabricar_anterior(linhas: list, atual: Path, destino: Path) -> None:
     ws.cell(row=nova, column=col_status, value="ativo")
 
     # a planilha anterior é a tabela nº 26, que a nova declara substituir
-    for linha in wb["Condições"].iter_rows(min_row=1, max_col=2):
-        if str(linha[0].value or "").strip() == "Tabela nº":
-            linha[1].value = "26"
+    for folha in ("Resumo", "Condições"):
+        if folha not in wb.sheetnames:
+            continue
+        for linha in wb[folha].iter_rows(min_row=1, max_col=3):
+            for i, cell in enumerate(linha):
+                if str(cell.value or "").strip() == "Tabela nº" and i + 1 < len(linha):
+                    linha[i + 1].value = "26"
+                    titulo = wb[folha].cell(row=1, column=2)
+                    if titulo.value and "Nº 27" in str(titulo.value):
+                        titulo.value = str(titulo.value).replace("Nº 27", "Nº 26")
     wb.save(destino)
 
 
@@ -234,7 +243,7 @@ def test_planilha_invalida_como_anterior():
         try:
             cp.ler_planilha(str(vazia))
         except ValueError as e:
-            assert "Preços" in str(e)
+            assert "Itens" in str(e) or "Preços" in str(e)
         else:
             raise AssertionError("deveria recusar planilha sem a aba Preços")
 

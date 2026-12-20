@@ -1,167 +1,157 @@
 # 1. Discovery: quem entrevistar e o que medir
 
-> **O princípio:** não começo escolhendo ferramenta. Começo medindo o processo como ele é
-> hoje, por dois motivos: sem linha de base não dá para provar ganho nenhum depois, e é a
-> medição que mostra **onde** a automação compensa — que quase nunca é onde parece.
+> Fonte deste discovery: o plano metodológico em
+> [`discovery-novo-ambiente.pdf`](discovery-novo-ambiente.pdf), alinhado ao
+> *Continuous Discovery Habits* de Teresa Torres. O que segue é a versão operacional
+> para o case: outcomes, quem ouvir, o que medir e quais premissas o protótipo já testa.
 
-A frase do enunciado tem dois verbos: *"alguém **confere** e **digita** os preços"*.
-A tentação é automatizar o segundo, porque é o visível. Mas digitar 104 linhas leva uma
-hora ruim e acaba; **conferir** é julgamento, não tem fim, e é onde mora o prejuízo —
-um preço errado que passa vira margem perdida em cada unidade vendida até alguém notar.
+O problema não é “ler PDF”. É o ciclo mensal em que tabelas de fornecedores chegam em
+formatos diferentes, alguém confere e digita, e o preço no sistema atrasa. Isso corrói
+margem (venda com preço defasado), gasta hora qualificada em digitação e atrasa
+lançamento e correção para vendas.
 
-Todo o discovery é desenhado para descobrir **qual dos dois custa mais**, em vez de supor.
+O discovery começa pelo **outcome**, não pela ferramenta.
 
-Prazo realista: **uma semana**.
+---
+
+## Outcomes
+
+| Nível | O que medir | Papel |
+|---|---|---|
+| **Negócio** (tardio) | % de vendas com preço vigente; custo das horas de digitação; tempo até o lançamento chegar em vendas | Diz se o projeto valeu. Não serve para ajuste semanal. |
+| **Produto** (avançado) | Tempo por tabela; taxa de divergência PDF × sistema; % de linhas sem intervenção humana | É o que o time consegue mover. No PDF do case, a linha de base do protótipo é **95 de 104 linhas sem pessoa**. |
+| **Aprendizado** | Correções manuais por tabela; quantos layouts de fato distintos existem | Orienta as primeiras semanas, enquanto ainda não há histórico. |
+
+Metas como “de 3 h para 15 min” ou “erro abaixo de 1%” só entram depois da linha de base.
+Sem medir o processo atual, qualquer meta é chute.
+
+A frase do enunciado tem dois verbos: alguém **confere** e **digita**. Digitar 104 linhas
+acaba. Conferir é julgamento. O discovery precisa descobrir **qual dos dois custa mais**.
 
 ---
 
 ## Quem entrevistar
 
-Em ordem de valor. Os três primeiros são obrigatórios.
+Os clientes deste produto são internos. Entrevista boa reconstrói a **última vez** que a
+pessoa processou uma tabela, do e-mail até o preço liberado. Perguntar “que sistema você
+gostaria” produz especulação.
 
-### 1. Quem digita hoje — comprador, assistente de compras ou cadastro
+> “Me conte em detalhes como foi a última vez que você recebeu uma tabela de preços em
+> PDF de um fornecedor com catálogo complexo. Desde o momento em que o e-mail chegou até
+> a liberação final: o que aconteceu primeiro? Qual foi o momento mais frustrante? Como
+> você resolveu as ambiguidades de material?”
 
-A pessoa que faz é quem sabe onde trava. Mas **não começo com entrevista: começo com
-observação.** Peço para ela processar uma tabela real enquanto eu assisto e cronometro,
-sem ajudar e sem interromper.
+### 1. Quem opera — precificação, cadastro, compras
 
-Entrevista depois do que eu vi:
+É quem vive o PDF, a matriz de acabamentos e a digitação. **Antes da entrevista, observar.**
+Pedir para a pessoa processar uma tabela real, cronometrar, sem ajudar.
 
-- Quanto tempo leva uma tabela, do e-mail até o preço estar no sistema?
-- Em que ponto você **para**? O que te faz abrir o WhatsApp do representante?
-- Quais fornecedores são os piores, e por quê?
-- O que exatamente você **confere**? Confere contra o quê — a tabela antiga, o pedido, o sistema?
-- Me conta um erro que você pegou. E um que passou.
-- Quando você está em dúvida sobre um preço, o que você faz?
-- O que você faz com errata, promoção, "sob consulta" e item que saiu de linha?
+- Quanto tempo leva, separado em baixar / conferir / digitar?
+- Em que ponto ela para e abre o WhatsApp do representante?
+- O que ela confere, e contra o quê: tabela antiga, pedido, sistema?
+- Um erro que pegou. Um que passou.
+- O que faz com errata, promoção, “sob consulta” e item fora de linha?
 
-> Observar vale mais que perguntar: quase ninguém descreve corretamente o próprio
-> processo, e as exceções — que são o trabalho de verdade — só aparecem quando acontecem.
+### 2. Quem fala com o fornecedor — comprador, relacionamento
 
-### 2. Quem confere e aprova — gerência de compras
+Frequência de envio, motivo da troca de tabela, e a pergunta mais barata do discovery:
 
-- O que te faz **rejeitar** um cadastro que chegou pronto?
-- Que autonomia a pessoa tem? Até que diferença ela resolve sozinha?
-- Que erro de preço já chegou no cliente? O que custou, em dinheiro e em desgaste?
-- Quando o fornecedor reajusta fora do combinado, como vocês descobrem?
+> **“Vocês conseguem mandar essa tabela em Excel ou CSV?”**
 
-### 3. Quem usa o preço depois — vendas, orçamentista, loja
+Fornecedor que manda planilha sai do problema. Às vezes o melhor pipeline é um telefonema.
 
-**É aqui que se descobre o valor do projeto**, e é a entrevista que mais gente pula.
+### 3. Quem usa o preço depois — vendas, orçamento, loja
 
-- Você já fez orçamento com preço desatualizado? Com que frequência?
-- Quanto tempo você espera por um preço que ainda não está no sistema?
-- Com que frequência você pede preço de item que não está cadastrado?
-- O que acontece com um orçamento aberto quando o preço muda?
+É aqui que aparece o valor. Orçamento com preço velho, espera por item ainda não
+cadastrado, pedido aberto quando a tabela muda. No PDF do case, a produção é de
+**45 dias úteis**: preço atrasado em janeiro vira margem em março.
 
-Lembrando a condição impressa no próprio PDF do case: **produção em 45 dias úteis**.
-Uma venda de janeiro é entregue em março. A defasagem de preço não é um detalhe de
-cadastro — é margem.
+### 4. Quem aprova e quem sente a margem — gerência comercial, controladoria
 
-### 4. Quem cuida do sistema — TI ou responsável pelo ERP
+- O que faz rejeitar um cadastro que chegou pronto?
+- Até que diferença a operação resolve sozinha?
+- Erro de preço de compra aparece onde: fechamento, margem, nunca?
 
-Uma pergunta aqui **muda o desenho inteiro da solução**:
+### 5. Quem cuida do sistema — TI ou ERP
 
-- Qual sistema recebe os preços? Ele aceita **importação**? Em que formato exato?
-- Tem API? Quem tem permissão para escrever preço?
-- Existe **histórico** de preço, ou o novo sobrescreve o antigo?
-- Como é a chave do item: código do fornecedor, SKU interno, os dois? Quem mantém o de-para?
+Uma resposta muda o desenho:
 
-> Se o sistema não aceita importação, entregar uma planilha troca "digitar olhando o PDF"
-> por "digitar olhando o Excel", e o ganho cai pela metade. Esta é a primeira coisa que
-> eu perguntaria, inclusive antes de escrever código.
+- Qual sistema recebe o preço? Aceita **importação**? Em que formato?
+- Tem API? Existe histórico, ou o preço novo sobrescreve o antigo?
+- A chave é código do fornecedor, SKU interno, ou os dois?
 
-### 5. Financeiro ou controladoria
-
-- O preço de compra alimenta a formação do preço de venda? Como?
-- Erro de preço de compra aparece onde — no fechamento, na margem, nunca?
-
-### 6. Um ou dois fornecedores, se houver abertura comercial
-
-A pergunta mais barata do discovery, e a de maior retorno:
-
-> **"Vocês conseguem mandar essa tabela em Excel ou CSV?"**
-
-Às vezes o melhor pipeline de IA é um telefonema. Fornecedor que manda planilha sai
-inteiro do problema. Fazer essa pergunta antes de construir é o que separa automação de
-processo de entusiasmo com tecnologia.
+Se o ERP não importa, a planilha troca “digitar olhando o PDF” por “digitar olhando o
+Excel”. O ganho cai. Esta pergunta vem cedo.
 
 ---
 
-## O que medir
+## O que medir na linha de base
 
-Tudo abaixo é **linha de base**: medido antes, os mesmos números viram o ROI depois.
+Tudo abaixo é medido **antes**. Os mesmos números viram o ROI depois.
 
-### Volume e forma
-
-| Medida | Por que importa |
+| Frente | Medidas |
 |---|---|
-| Quantos fornecedores mandam tabela, e com que periodicidade | Define se o problema é escala ou profundidade |
-| Linhas (SKU × variação) por tabela e por mês | O denominador de todo o resto |
-| Quantos PDFs são **texto nativo** vs **escaneados** | Decide quanto de IA o projeto vai pagar por mês |
-| Quantos formatos **de fato distintos** | Talvez 3 formatos cubram 80% do volume — muda a ordem de construção |
+| Volume e forma | Fornecedores e periodicidade; linhas (SKU × variação) por mês; PDF texto nativo vs escaneado; quantos layouts distintos cobrem 80% do volume |
+| Tempo | Minutos por tabela, separados em conferir e digitar; lead time e-mail → preço no sistema; retrabalho na mesma tabela |
+| Qualidade | Erros por 100 linhas; como o erro é descoberto; tempo até achar; custo do erro |
+| Exceção | % de linhas que pedem julgamento; dúvidas que viram contato com o fornecedor |
 
-### Tempo
+Duas técnicas dão número sem projeto de TI:
 
-| Medida | Por que importa |
-|---|---|
-| Minutos por tabela, separando **baixar / conferir / digitar** | Mostra qual dos dois verbos é o gargalo real |
-| **Lead time**: chegada do e-mail → preço válido no sistema | É o número que a diretoria entende |
-| Retrabalho: quantas vezes a mesma tabela é mexida de novo | Mede o custo escondido |
+**Planilha de bordo.** Quem opera anota, por tabela: início, fim, dúvidas, vezes que
+falou com o fornecedor. Duas semanas bastam.
 
-### Qualidade — o lado que ninguém mede
-
-| Medida | Por que importa |
-|---|---|
-| Erros por 100 linhas hoje | Define a meta e justifica a conferência |
-| **Como o erro é descoberto** — cliente reclamou? fechamento? nunca? | Se a resposta for "nunca", o problema é maior do que parece |
-| Tempo até a detecção | Erro barato é o que se acha rápido |
-| Custo por erro: margem perdida, pedido refeito, desgaste | Transforma o projeto em dinheiro |
-
-### Exceções — o que a automação **não** vai resolver sozinha
-
-| Medida | Por que importa |
-|---|---|
-| % de linhas que exigem julgamento (errata, promoção, sob consulta, fim de linha) | É o tamanho da fila humana que vai sobrar |
-| Dúvidas que viram e-mail ao fornecedor, por tabela | Mede o atrito com o fornecedor |
+**Reprocessamento cego.** Pegar 10 tabelas já processadas e comparar o sistema com o PDF,
+linha a linha. Isso dá a taxa de erro real agora e vira o conjunto de teste da automação.
 
 ---
 
-## Como medir sem instrumentar nada
+## Árvore de oportunidades
 
-Duas técnicas que dão números confiáveis em duas semanas, sem projeto de TI:
+A jornada do analista tem três momentos. A solução só entra depois da dor.
 
-**Planilha de bordo.** Quem digita anota, por tabela: horário de início, horário de fim,
-quantas dúvidas teve, quantas vezes recorreu ao fornecedor. Duas semanas bastam para
-tempo e atrito.
+| Momento | Oportunidade | Soluções a comparar |
+|---|---|---|
+| **1. Triagem e recebimento** | Fornecedor muda tabela sem aviso; cada PDF vem diferente; item descontinuado some no meio do arquivo | Portal do fornecedor; leitura automática do PDF; RPA por fornecedor |
+| **2. Conferência** | Matriz de tecido, madeira e medida é difícil de validar; medo de aprovar carga sem olhar tudo | Painel por exceção: a pessoa vê só o que o código não confirmou |
+| **3. Carga no ERP** | Remontar CSV/Excel no formato rígido do sistema | Importação ou API, com validação de esquema antes de gravar |
 
-**Reprocessamento cego do passado.** Pego 10 tabelas já processadas e comparo o que está
-no sistema hoje contra o PDF original, linha a linha. Isso dá a **taxa de erro real
-imediatamente**, sem esperar o próximo mês e sem depender da memória de ninguém — e, de
-quebra, produz o conjunto de teste para validar qualquer automação depois.
+Comparar as três soluções do momento 1 evita decidir no escuro. Portal exige adesão do
+fornecedor. RPA quebra quando o layout muda. Leitura do PDF funciona com o arquivo que
+já chega hoje — e é o recorte do protótipo.
 
 ---
 
-## Hipóteses que eu levaria para validar
+## Premissas a testar antes de construir o resto
 
-Declaradas como hipóteses, não como conclusões — o discovery existe para derrubá-las:
+| Premissa | Teste | O que o case já mostrou |
+|---|---|---|
+| **Exequibilidade** | Extrair tabelas históricas e medir acerto, sem interface | No PDF de exemplo: **104/104** preços, com código nas páginas com texto e IA só na página escaneada e nas notas |
+| **Usabilidade** | Analista fecha a fila de exceções em poucos minutos | A fila do case tem **9 linhas**, com motivo e sugestão. Falta o teste com quem opera. |
+| **Viabilidade** | Custo de IA por tabela contra hora economizada | No case: 2 chamadas, 0 pagas na segunda execução por causa do cache. Falta o custo-hora real da operação. |
 
-1. **O gargalo não é digitar, é conferir e esperar.** O tempo de teclado é pequeno perto do
-   tempo de dúvida e do tempo parado.
-2. **Poucos fornecedores concentram a maior parte do volume.** Automatizar os 3 maiores
-   resolve a maior parte do problema; os outros podem continuar manuais por um bom tempo.
-3. **Parte dos erros nunca é descoberta.** Se ninguém confere contra a tabela anterior,
-   um reajuste fora do combinado passa despercebido.
-4. **Algum fornecedor já consegue mandar Excel** e ninguém pediu.
-5. **O trabalho não acaba na planilha.** Acaba quando o preço está no sistema, e essa
-   última etapa é invisível para quem só olha o PDF.
+A premissa de extração **não** é “OCR/LLM no PDF inteiro com 90%”. Página com texto nativo
+sai por código, com o número impresso. IA entra onde não há texto ou onde a regra está
+escrita em português livre.
+
+---
+
+## Hipóteses
+
+Declaradas como hipóteses, para o discovery derrubar:
+
+1. O gargalo não é digitar: é conferir e esperar o preço entrar no sistema.
+2. Poucos fornecedores concentram o volume. Automatizar os maiores resolve a maior parte.
+3. Parte dos erros nunca é descoberta, porque ninguém compara com a tabela anterior.
+4. Algum fornecedor já consegue mandar Excel e ninguém pediu.
+5. O trabalho acaba quando o preço está no ERP, não quando a planilha fica pronta.
 
 ---
 
 ## O que sai do discovery
 
 - Linha de base de tempo, erro e lead time, por fornecedor.
-- Ranking de fornecedores por volume × dificuldade → **ordem de construção**.
-- A resposta sobre o sistema de destino → define se a entrega é planilha ou importação.
-- O conjunto de teste (tabelas antigas + gabarito) para validar a automação.
+- Ranking volume × dificuldade, que define a ordem de construção.
+- A resposta do ERP: a entrega é planilha ou importação.
+- O conjunto de teste com tabelas antigas.
 - A lista de exceções reais, que vira a regra de quando chamar uma pessoa.

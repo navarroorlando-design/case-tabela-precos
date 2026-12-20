@@ -18,6 +18,10 @@ decide o que sobrou.
 
 ## Fluxo ponta a ponta
 
+O discovery parte a jornada em três momentos: receber o PDF, conferir, carregar no ERP.
+O fluxo abaixo cobre os três. O protótipo fecha o primeiro e a fila do segundo; a carga
+no ERP depende da resposta de TI.
+
 ```
   ┌─ 1. CHEGADA ──────────────────────────────────────────────┐
   │  e-mail / pasta monitorada                                │
@@ -133,13 +137,17 @@ O princípio: **falhar visível, nunca falhar silencioso.**
 
 ## Como medir que está funcionando
 
-Ligado direto à linha de base do discovery:
+Ligado direto aos outcomes do discovery:
 
-- **% de linhas que passam sem pessoa** — hoje 95 de 104 no PDF do case
-- **Lead time** chegada → preço no sistema
-- **Erros que escapam** por 100 linhas (medido como no discovery: reprocessamento cego)
-- **Custo de IA por tabela**
-- **Tamanho da fila** ao longo dos meses: ela deve encolher conforme as decisões viram memória
+| Nível | Indicador | No PDF do case |
+|---|---|---|
+| Produto | % de linhas que passam sem pessoa | 95 de 104 |
+| Produto | Tamanho da fila de exceções | 9 linhas, com motivo e sugestão |
+| Produto | Custo de IA por tabela | 2 chamadas; 0 pagas na segunda execução |
+| Produto | Erros que escapam por 100 linhas | Medido como no discovery: reprocessamento cego |
+| Negócio | Lead time chegada → preço no sistema | Depende do ERP; a planilha sozinha não fecha esse número |
+
+A fila deve encolher ao longo dos meses, conforme as decisões da pessoa viram memória.
 
 ---
 
